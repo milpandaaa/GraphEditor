@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход — Синтез управления производством</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #f5f6f8;
+            color: #212529;
+        }
+
+        main {
+            max-width: 380px;
+            margin: 12vh auto;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            padding: 28px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin: 0 0 8px;
+        }
+
+        .hint {
+            color: #6c757d;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 6px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid #ced4da;
+        }
+
+        button {
+            margin-top: 18px;
+            background: #17a2b8;
+            color: #fff;
+            border: 0;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 8px 10px;
+        }
+
+        .ok {
+            background: #d4edda;
+            color: #155724;
+            padding: 8px 10px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Вход</h1>
+    <p class="hint">Синтез управления производством</p>
+    <p class="error" th:if="${param.error}">Неверное имя пользователя или пароль.</p>
+    <p class="ok" th:if="${param.logout}">Вы вышли из системы.</p>
+    <form method="post" th:action="@{/login}">
+        <label for="username">Имя пользователя</label>
+        <input id="username" name="username" autocomplete="username" required autofocus>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Войти</button>
+    </form>
+</main>
+</body>
+</html>

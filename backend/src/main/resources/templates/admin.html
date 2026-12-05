@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Пользователи</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #f5f6f8;
+            color: #212529;
+        }
+
+        header, main {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+        }
+
+        header a, button.link {
+            color: #117a8b;
+            background: none;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        main {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            padding: 24px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+        }
+
+        input, select {
+            width: 100%;
+            max-width: 320px;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid #ced4da;
+        }
+
+        button {
+            background: #17a2b8;
+            color: #fff;
+            border: 0;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 28px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #dee2e6;
+            padding: 8px 6px;
+            text-align: left;
+        }
+
+        td form {
+            display: inline;
+        }
+
+        td input {
+            width: 160px;
+            margin-right: 6px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 8px 10px;
+        }
+
+        .ok {
+            background: #d4edda;
+            color: #155724;
+            padding: 8px 10px;
+        }
+
+        .field-error {
+            color: #721c24;
+            margin: 4px 0 0;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <a href="/">К редактору</a>
+    <form method="post" th:action="@{/logout}">
+        <button class="link" type="submit">Выйти</button>
+    </form>
+</header>
+<main>
+    <h1>Пользователи</h1>
+    <p class="ok" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <form method="post" th:action="@{/admin/users}" th:object="${form}">
+        <h2>Новый пользователь</h2>
+        <label for="username">Имя пользователя</label>
+        <input id="username" th:field="*{username}" autocomplete="off" required>
+        <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+
+        <label for="password">Пароль</label>
+        <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required>
+        <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+        <label for="role">Роль</label>
+        <select id="role" th:field="*{role}">
+            <option th:each="role : ${roles}" th:value="${role}" th:text="${role.title}"></option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></p>
+
+        <p><button type="submit">Создать</button></p>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Имя</th>
+            <th>Роль</th>
+            <th>Активен</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.username}"></td>
+            <td th:text="${user.role.title}"></td>
+            <td th:text="${user.enabled} ? 'Да' : 'Нет'"></td>
+            <td>
+                <form method="post" th:action="@{|/admin/users/${user.id}/password|}">
+                    <input type="password" name="password" minlength="8" maxlength="72" required
+                           placeholder="Новый пароль" autocomplete="new-password">
+                    <button type="submit">Сменить пароль</button>
+                </form>
+                <form method="post" th:action="@{|/admin/users/${user.id}/enabled|}">
+                    <input type="hidden" name="enabled" th:value="${!user.enabled}">
+                    <button class="secondary" type="submit"
+                            th:disabled="${user.username == currentUsername}"
+                            th:text="${user.enabled} ? 'Отключить' : 'Включить'">Отключить</button>
+                </form>
+                <form method="post" th:action="@{|/admin/users/${user.id}/delete|}"
+                      onsubmit="return confirm('Удалить пользователя?')">
+                    <button class="danger" type="submit"
+                            th:disabled="${user.username == currentUsername}">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

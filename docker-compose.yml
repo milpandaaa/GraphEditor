@@ -1,0 +1,43 @@
+name: grapheditor
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: grapheditor
+      POSTGRES_USER: grapheditor
+      POSTGRES_PASSWORD: grapheditor
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grapheditor -d grapheditor"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/grapheditor
+      DATABASE_USER: grapheditor
+      DATABASE_PASSWORD: grapheditor
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: changeme
+      FRONTEND_DIR: /app/frontend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./index.html:/app/frontend/index.html:ro
+      - ./js:/app/frontend/js:ro
+      - ./img:/app/frontend/img:ro
+      - ./libs:/app/frontend/libs:ro
+
+volumes:
+  pgdata:

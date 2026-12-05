@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: grapheditor
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/grapheditor}
+    username: ${DATABASE_USER:grapheditor}
+    password: ${DATABASE_PASSWORD:grapheditor}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        http-only: true
+        same-site: lax
+
+app:
+  # Каталог с index.html, js, img и libs. Из каталога backend значение «..» — корень репозитория.
+  frontend-dir: ${FRONTEND_DIR:..}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:changeme}
