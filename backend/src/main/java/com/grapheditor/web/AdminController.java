@@ -1,6 +1,6 @@
 package com.grapheditor.web;
 
-import com.grapheditor.user.Role;
+import com.grapheditor.user.RoleRepository;
 import com.grapheditor.user.UserService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
@@ -20,9 +20,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminController {
 
     private final UserService userService;
+    private final RoleRepository roles;
 
-    public AdminController(UserService userService) {
+    public AdminController(UserService userService, RoleRepository roles) {
         this.userService = userService;
+        this.roles = roles;
     }
 
     @GetMapping
@@ -97,7 +99,7 @@ public class AdminController {
             model.addAttribute("form", new UserForm());
         }
         model.addAttribute("users", userService.findAll());
-        model.addAttribute("roles", Role.values());
+        model.addAttribute("roles", roles.findAllByOrderByIdAsc());
         model.addAttribute("currentUsername", authentication.getName());
     }
 }

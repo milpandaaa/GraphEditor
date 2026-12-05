@@ -1,16 +1,17 @@
 package com.grapheditor.user;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "app_user")
+@Table(name = "app_user", schema = "r_p")
 public class AppUser {
 
     @Id
@@ -26,9 +27,8 @@ public class AppUser {
     @Column(nullable = false)
     private boolean enabled;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
-    private Role role;
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private AppUserRole membership;
 
     public Long getId() {
         return id;
@@ -58,11 +58,15 @@ public class AppUser {
         this.enabled = enabled;
     }
 
-    public Role getRole() {
-        return role;
+    public AppRole getRole() {
+        return membership == null ? null : membership.getRole();
     }
 
-    public void setRole(Role role) {
-        this.role = role;
+    public void setRole(AppRole role) {
+        if (membership == null) {
+            membership = new AppUserRole();
+            membership.setUser(this);
+        }
+        membership.setRole(role);
     }
 }

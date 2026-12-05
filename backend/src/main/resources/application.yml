@@ -2,9 +2,9 @@ spring:
   application:
     name: grapheditor
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/grapheditor}
-    username: ${DATABASE_USER:grapheditor}
-    password: ${DATABASE_PASSWORD:grapheditor}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/risk_m_db}
+    username: ${DATABASE_USER:user_app}
+    password: "${DATABASE_PASSWORD:AppPasswd123!}"
   jpa:
     open-in-view: false
     hibernate:
@@ -13,8 +13,14 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+        default_schema: r_p
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+    url: ${MIGRATION_URL:${DATABASE_URL:jdbc:postgresql://localhost:5433/risk_m_db}}
+    user: ${MIGRATION_USER:user_adm}
+    password: "${MIGRATION_PASSWORD:AdmPasswd123!}"
+    default-schema: risk_m
+    liquibase-schema: risk_m
 
 server:
   port: ${PORT:8080}

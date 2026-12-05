@@ -1,0 +1,526 @@
+databaseChangeLog:
+  - logicalFilePath: db/changelog/db.changelog-master.yaml
+  - changeSet:
+      id: 1-domain-schemas
+      author: grapheditor
+      validCheckSum: "9:d3b93ead201ba31f643b5ccf507fb93e"
+      comment: Таблицы схемы risk_m. Работоспособность хранится у производства.
+      changes:
+        - createTable:
+            schemaName: risk_m
+            tableName: dict_prod_type
+            columns:
+              - column:
+                  name: code
+                  type: integer
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: text
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_dict_prod_type_name
+              - column:
+                  name: description
+                  type: text
+        - createTable:
+            schemaName: risk_m
+            tableName: dict_risk_type
+            columns:
+              - column:
+                  name: code
+                  type: integer
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: text
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_dict_risk_type_name
+              - column:
+                  name: description
+                  type: text
+        - createTable:
+            schemaName: risk_m
+            tableName: dict_proc_type
+            columns:
+              - column:
+                  name: code
+                  type: integer
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: text
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_dict_proc_type_name
+              - column:
+                  name: description
+                  type: text
+        - createTable:
+            schemaName: risk_m
+            tableName: enterprise
+            columns:
+              - column:
+                  name: id
+                  type: integer
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: text
+        - createTable:
+            schemaName: risk_m
+            tableName: production
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: enterprise_id
+                  type: integer
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_production_enterprise
+                    references: risk_m.enterprise(id)
+              - column:
+                  name: prod_type_code
+                  type: integer
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_production_prod_type
+                    references: risk_m.dict_prod_type(code)
+              - column:
+                  name: rabotosposobn
+                  type: real
+        - createTable:
+            schemaName: risk_m
+            tableName: risk
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: prod_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_risk_production
+                    references: risk_m.production(id)
+              - column:
+                  name: risk_type_code
+                  type: integer
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_risk_risk_type
+                    references: risk_m.dict_risk_type(code)
+        - createTable:
+            schemaName: risk_m
+            tableName: incident
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: risk_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_incident_risk
+                    references: risk_m.risk(id)
+              - column:
+                  name: location
+                  type: "geometry(Point, 4326)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: radius
+                  type: double precision
+              - column:
+                  name: start_inc
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_inc
+                  type: timestamptz
+        - createTable:
+            schemaName: risk_m
+            tableName: risk_polygons
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: risk_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_risk_polygons_risk
+                    references: risk_m.risk(id)
+              - column:
+                  name: polygon
+                  type: "geometry(Polygon, 4326)"
+                  constraints:
+                    nullable: false
+        - createTable:
+            schemaName: risk_m
+            tableName: processes
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: proc_type_code
+                  type: integer
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_processes_proc_type
+                    references: risk_m.dict_proc_type(code)
+              - column:
+                  name: risk_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_processes_risk
+                    references: risk_m.risk(id)
+              - column:
+                  name: inc_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_processes_incident
+                    references: risk_m.incident(id)
+              - column:
+                  name: start_proc
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_proc
+                  type: timestamptz
+              - column:
+                  name: failure
+                  type: boolean
+              - column:
+                  name: temperature
+                  type: real
+              - column:
+                  name: humidity
+                  type: real
+              - column:
+                  name: precipitation
+                  type: real
+              - column:
+                  name: wind_speed
+                  type: real
+              - column:
+                  name: wind_direction
+                  type: real
+              - column:
+                  name: visibility
+                  type: double precision
+        - sql:
+            dbms: postgresql
+            splitStatements: true
+            stripComments: false
+            sql: |
+              ALTER TABLE risk_m.production
+                  ADD CONSTRAINT chk_production_rabotosposobn CHECK (rabotosposobn BETWEEN 0 AND 100);
+              ALTER TABLE risk_m.incident
+                  ADD CONSTRAINT chk_incident_radius CHECK (radius >= 0);
+              ALTER TABLE risk_m.incident
+                  ADD CONSTRAINT chk_incident_end_inc CHECK (end_inc >= start_inc);
+              ALTER TABLE risk_m.incident
+                  ADD CONSTRAINT chk_incident_location CHECK (
+                      NOT ST_IsEmpty(location) AND ST_IsValid(location)
+                      AND ST_X(location) BETWEEN -180 AND 180
+                      AND ST_Y(location) BETWEEN -90 AND 90
+                  );
+              ALTER TABLE risk_m.risk_polygons
+                  ADD CONSTRAINT chk_risk_polygons_polygon CHECK (
+                      NOT ST_IsEmpty(polygon) AND ST_IsValid(polygon)
+                  );
+              ALTER TABLE risk_m.processes
+                  ADD CONSTRAINT chk_processes_end_proc CHECK (end_proc >= start_proc);
+              ALTER TABLE risk_m.processes
+                  ADD CONSTRAINT chk_processes_humidity CHECK (humidity BETWEEN 0 AND 100);
+              ALTER TABLE risk_m.processes
+                  ADD CONSTRAINT chk_processes_precipitation CHECK (precipitation >= 0);
+              ALTER TABLE risk_m.processes
+                  ADD CONSTRAINT chk_processes_wind_speed CHECK (wind_speed >= 0);
+              ALTER TABLE risk_m.processes
+                  ADD CONSTRAINT chk_processes_wind_direction CHECK (wind_direction >= 0 AND wind_direction < 360);
+              ALTER TABLE risk_m.processes
+                  ADD CONSTRAINT chk_processes_visibility CHECK (visibility >= 0);
+              ALTER TABLE risk_m.processes
+                  ADD CONSTRAINT chk_process_parent CHECK (
+                      (proc_type_code < 10 AND risk_id IS NOT NULL AND inc_id IS NULL)
+                      OR (proc_type_code >= 10 AND risk_id IS NULL AND inc_id IS NOT NULL)
+                  );
+        - createIndex:
+            schemaName: risk_m
+            tableName: production
+            indexName: idx_production_enterprise_id
+            columns:
+              - column:
+                  name: enterprise_id
+        - createIndex:
+            schemaName: risk_m
+            tableName: production
+            indexName: idx_production_prod_type_code
+            columns:
+              - column:
+                  name: prod_type_code
+        - createIndex:
+            schemaName: risk_m
+            tableName: risk
+            indexName: idx_risk_prod_id
+            columns:
+              - column:
+                  name: prod_id
+        - createIndex:
+            schemaName: risk_m
+            tableName: risk
+            indexName: idx_risk_risk_type_code
+            columns:
+              - column:
+                  name: risk_type_code
+        - createIndex:
+            schemaName: risk_m
+            tableName: incident
+            indexName: idx_incident_risk_id
+            columns:
+              - column:
+                  name: risk_id
+              - column:
+                  name: start_inc
+        - createIndex:
+            schemaName: risk_m
+            tableName: incident
+            indexName: idx_incident_start_inc
+            columns:
+              - column:
+                  name: start_inc
+        - createIndex:
+            schemaName: risk_m
+            tableName: incident
+            indexName: idx_incident_end_inc
+            columns:
+              - column:
+                  name: end_inc
+        - createIndex:
+            schemaName: risk_m
+            tableName: risk_polygons
+            indexName: idx_risk_polygons_risk_id
+            columns:
+              - column:
+                  name: risk_id
+        - createIndex:
+            schemaName: risk_m
+            tableName: processes
+            indexName: idx_processes_proc_type_code
+            columns:
+              - column:
+                  name: proc_type_code
+        - createIndex:
+            schemaName: risk_m
+            tableName: processes
+            indexName: idx_processes_start_proc
+            columns:
+              - column:
+                  name: start_proc
+        - createIndex:
+            schemaName: risk_m
+            tableName: processes
+            indexName: idx_processes_end_proc
+            columns:
+              - column:
+                  name: end_proc
+        - createIndex:
+            schemaName: risk_m
+            tableName: incident
+            indexName: idx_incident_location
+            using: gist
+            columns:
+              - column:
+                  name: location
+        - createIndex:
+            schemaName: risk_m
+            tableName: risk_polygons
+            indexName: idx_polygon_geometry
+            using: gist
+            columns:
+              - column:
+                  name: polygon
+        - sql:
+            dbms: postgresql
+            splitStatements: true
+            stripComments: false
+            sql: |
+              CREATE INDEX idx_processes_risk_id
+                  ON risk_m.processes (risk_id, start_proc) WHERE risk_id IS NOT NULL;
+              CREATE INDEX idx_processes_inc_id
+                  ON risk_m.processes (inc_id, start_proc) WHERE inc_id IS NOT NULL;
+        - insert:
+            schemaName: risk_m
+            tableName: dict_proc_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 1
+              - column:
+                  name: name
+                  value: "Мониторинг БПЛА"
+              - column:
+                  name: description
+                  value: "Мониторинг признаков риска с БПЛА"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_proc_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 2
+              - column:
+                  name: name
+                  value: "Мониторинг НРТК"
+              - column:
+                  name: description
+                  value: "Мониторинг признаков риска с НРТК"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_proc_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 10
+              - column:
+                  name: name
+                  value: "Техобслуживание"
+              - column:
+                  name: description
+                  value: "Обслуживание и ремонт активов"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_proc_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 11
+              - column:
+                  name: name
+                  value: "Устранение с БПЛА"
+              - column:
+                  name: description
+                  value: "Устранение инцидентов с БПЛА"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_proc_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 12
+              - column:
+                  name: name
+                  value: "Устранение с НРТК"
+              - column:
+                  name: description
+                  value: "Устранение инцидентов с НРТК"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_prod_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 1
+              - column:
+                  name: name
+                  value: "парфюмерии"
+              - column:
+                  name: description
+                  value: "парфюмерной и туалетной воды, спреев"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_prod_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 2
+              - column:
+                  name: name
+                  value: "моющих ПАВ"
+              - column:
+                  name: description
+                  value: "шампуней, гелей, жидкого мыла"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_risk_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 1
+              - column:
+                  name: name
+                  value: "Утечка АХОВ"
+              - column:
+                  name: description
+                  value: "Утечка аварийных химически опасных веществ"
+        - insert:
+            schemaName: risk_m
+            tableName: dict_risk_type
+            columns:
+              - column:
+                  name: code
+                  valueNumeric: 2
+              - column:
+                  name: name
+                  value: "Разлив сырья"
+              - column:
+                  name: description
+                  value: " Разлив жидкого химического сырья"
+        - insert:
+            schemaName: risk_m
+            tableName: enterprise
+            columns:
+              - column:
+                  name: name
+                  value: "Лорен косметик, АО"
+              - column:
+                  name: address
+                  value: "143532, Московская обл., г.Дедовск, ул.Фабричная Ветка, д.15"
+

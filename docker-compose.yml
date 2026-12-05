@@ -2,20 +2,22 @@ name: grapheditor
 
 services:
   db:
-    image: postgres:16-alpine
+    build: ./docker/postgres
     environment:
-      POSTGRES_DB: grapheditor
-      POSTGRES_USER: grapheditor
-      POSTGRES_PASSWORD: grapheditor
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U grapheditor -d grapheditor"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d risk_m_db"]
       interval: 5s
       timeout: 3s
-      retries: 20
+      retries: 40
+      start_period: 20s
 
   app:
     build:
@@ -25,9 +27,12 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: jdbc:postgresql://db:5432/grapheditor
-      DATABASE_USER: grapheditor
-      DATABASE_PASSWORD: grapheditor
+      DATABASE_URL: jdbc:postgresql://db:5432/risk_m_db
+      DATABASE_USER: user_app
+      DATABASE_PASSWORD: "AppPasswd123!"
+      MIGRATION_URL: jdbc:postgresql://db:5432/risk_m_db
+      MIGRATION_USER: user_adm
+      MIGRATION_PASSWORD: "AdmPasswd123!"
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD: changeme
       FRONTEND_DIR: /app/frontend

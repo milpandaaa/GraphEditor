@@ -1,6 +1,5 @@
 package com.grapheditor.config;
 
-import com.grapheditor.user.Role;
 import com.grapheditor.user.UserRepository;
 import com.grapheditor.user.UserService;
 import org.slf4j.Logger;
@@ -38,7 +37,7 @@ public class AdminInitializer implements ApplicationRunner {
         if (users.existsByUsername(username)) {
             return;
         }
-        userService.create(username, password, Role.ADMIN);
+        userService.create(username, password, "ADMIN");
         if ("changeme".equals(password)) {
             log.warn("Created initial admin '{}'. The password is still the default; set ADMIN_PASSWORD before a shared deployment.", username);
         } else {

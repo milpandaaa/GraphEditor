@@ -1,8 +1,6 @@
 package com.grapheditor.web;
 
-import com.grapheditor.user.Role;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -16,8 +14,8 @@ public class UserForm {
     @Size(min = 8, max = 72, message = "Пароль: от 8 до 72 символов")
     private String password;
 
-    @NotNull(message = "Выберите роль")
-    private Role role = Role.USER;
+    @NotBlank(message = "Выберите роль")
+    private String role = "USER";
 
     public String getUsername() {
         return username;
@@ -35,11 +33,11 @@ public class UserForm {
         this.password = password;
     }
 
-    public Role getRole() {
+    public String getRole() {
         return role;
     }
 
-    public void setRole(Role role) {
+    public void setRole(String role) {
         this.role = role;
     }
 }

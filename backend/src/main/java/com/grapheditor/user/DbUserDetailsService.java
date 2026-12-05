@@ -23,7 +23,7 @@ public class DbUserDetailsService implements UserDetailsService {
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .disabled(!user.isEnabled())
-                .roles(user.getRole().name())
+                .roles(user.getRole().getCode())
                 .build();
     }
 }

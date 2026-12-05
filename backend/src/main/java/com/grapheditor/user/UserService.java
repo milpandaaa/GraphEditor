@@ -10,10 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository users;
+    private final RoleRepository roles;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository users, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder) {
         this.users = users;
+        this.roles = roles;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -23,10 +25,12 @@ public class UserService {
     }
 
     @Transactional
-    public void create(String username, String rawPassword, Role role) {
+    public void create(String username, String rawPassword, String roleCode) {
         if (users.existsByUsername(username)) {
             throw new IllegalArgumentException("Пользователь с таким именем уже есть");
         }
+        AppRole role = roles.findByCode(roleCode)
+                .orElseThrow(() -> new IllegalArgumentException("Неизвестная роль"));
         AppUser user = new AppUser();
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(rawPassword));
@@ -52,8 +56,8 @@ public class UserService {
         if (!enabled && user.getUsername().equals(currentUsername)) {
             throw new IllegalArgumentException("Нельзя отключить свою учётную запись");
         }
-        if (!enabled && user.isEnabled() && user.getRole() == Role.ADMIN
-                && users.countByRoleAndEnabledTrue(Role.ADMIN) <= 1) {
+        if (!enabled && user.isEnabled() && "ADMIN".equals(user.getRole().getCode())
+                && users.countEnabledWithRole("ADMIN") <= 1) {
             throw new IllegalArgumentException("Нельзя отключить последнего активного администратора");
         }
         user.setEnabled(enabled);
@@ -66,8 +70,8 @@ public class UserService {
         if (user.getUsername().equals(currentUsername)) {
             throw new IllegalArgumentException("Нельзя удалить свою учётную запись");
         }
-        if (user.getRole() == Role.ADMIN && user.isEnabled()
-                && users.countByRoleAndEnabledTrue(Role.ADMIN) <= 1) {
+        if ("ADMIN".equals(user.getRole().getCode()) && user.isEnabled()
+                && users.countEnabledWithRole("ADMIN") <= 1) {
             throw new IllegalArgumentException("Нельзя удалить последнего активного администратора");
         }
         users.delete(user);

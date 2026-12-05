@@ -139,7 +139,7 @@
 
         <label for="role">Роль</label>
         <select id="role" th:field="*{role}">
-            <option th:each="role : ${roles}" th:value="${role}" th:text="${role.title}"></option>
+            <option th:each="role : ${roles}" th:value="${role.code}" th:text="${role.title}"></option>
         </select>
         <p class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></p>
 

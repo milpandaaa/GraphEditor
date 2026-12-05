@@ -1,23 +1,7 @@
 databaseChangeLog:
-  - changeSet:
-      id: 1-create-app-user
-      author: grapheditor
-      preConditions:
-        - onFail: MARK_RAN
-        - not:
-            - tableExists:
-                tableName: app_user
-      changes:
-        - sqlFile:
-            path: 001-create-app-user.sql
-            relativeToChangelogFile: true
-  - changeSet:
-      id: 2-drop-flyway-history
-      author: grapheditor
-      preConditions:
-        - onFail: MARK_RAN
-        - tableExists:
-            tableName: flyway_schema_history
-      changes:
-        - dropTable:
-            tableName: flyway_schema_history
+  - include:
+      file: 001-domain.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 002-app-user.yaml
+      relativeToChangelogFile: true
