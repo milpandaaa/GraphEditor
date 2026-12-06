@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 5-app-user-full-name
+      author: grapheditor
+      comment: ФИО пользователя, строка до 255 символов.
+      changes:
+        - addColumn:
+            schemaName: r_p
+            tableName: app_user
+            columns:
+              - column:
+                  name: full_name
+                  type: varchar(255)

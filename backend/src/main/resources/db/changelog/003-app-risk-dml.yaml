@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3-app-risk-dml
+      author: grapheditor
+      comment: Приложению нужны запись и замена данных схемы управления рисками.
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: true
+            stripComments: false
+            sql: |
+              GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+                  risk_m.dict_prod_type,
+                  risk_m.dict_risk_type,
+                  risk_m.dict_proc_type,
+                  risk_m.enterprise,
+                  risk_m.production,
+                  risk_m.risk,
+                  risk_m.incident,
+                  risk_m.risk_polygons,
+                  risk_m.processes
+                  TO user_app;
+              GRANT USAGE, SELECT ON SEQUENCE
+                  risk_m.enterprise_id_seq,
+                  risk_m.production_id_seq
+                  TO user_app;

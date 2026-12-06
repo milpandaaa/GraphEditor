@@ -44,7 +44,7 @@ public class AdminController {
             return "admin";
         }
         try {
-            userService.create(form.getUsername(), form.getPassword(), form.getRole());
+            userService.create(form.getUsername(), form.getPassword(), form.getRole(), form.getFullName());
         } catch (IllegalArgumentException ex) {
             bindingResult.rejectValue("username", "duplicate", ex.getMessage());
             prepare(authentication, model);

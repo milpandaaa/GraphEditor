@@ -17,6 +17,10 @@
         .table td {
             text-align: center;
         }
+
+        .toolbar-btn {
+            min-width: 9.5rem;
+        }
     </style>
 </head>
 <body>
@@ -28,8 +32,9 @@
             Структурно-функциональный синтез управления производством
         </a>
         <div class="d-flex align-items-center">
-            <a id="admin-link" class="btn btn-outline-secondary btn-sm mr-2" href="/admin" hidden>Пользователи</a>
-            <button id="logout-btn" type="button" class="btn btn-outline-dark btn-sm">Выйти</button>
+            <a id="operations-link" class="btn btn-secondary toolbar-btn mr-2" href="/operations">Обстановка</a>
+            <a id="admin-link" class="btn btn-secondary toolbar-btn mr-2" href="/admin" hidden>Пользователи</a>
+            <button id="logout-btn" type="button" class="btn btn-secondary toolbar-btn">Выйти</button>
         </div>
     </nav>
     <!-- Tabs -->

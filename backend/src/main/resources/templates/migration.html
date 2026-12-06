@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Миграция обновлений</title>
+    <link rel="stylesheet" href="/libs/bootstrap/css/bootstrap.min.css">
+    <style>
+        body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f5f6f8; color: #212529; }
+        header, main { max-width: 980px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; }
+        header form { margin-left: auto; }
+        .upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        main { background: #fff; border: 1px solid #dee2e6; padding: 24px; }
+        h1 { margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { border-bottom: 1px solid #dee2e6; padding: 8px 6px; text-align: left; }
+        .error { background: #f8d7da; color: #721c24; padding: 8px 10px; }
+        .ok { background: #d4edda; color: #155724; padding: 8px 10px; }
+        ul:not(.nav) { padding-left: 18px; }
+    </style>
+</head>
+<body>
+<header>
+    <ul class="nav nav-pills" th:if="${admin}">
+        <li class="nav-item"><a class="nav-link" href="/">К редактору</a></li>
+    </ul>
+    <form method="post" th:action="@{/logout}">
+        <button class="btn btn-secondary" type="submit">Выйти</button>
+    </form>
+</header>
+<main>
+    <h1>Миграция обновлений</h1>
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item" th:if="${admin}"><a class="nav-link" href="/admin">Пользователи</a></li>
+        <li class="nav-item" th:if="${admin}"><a class="nav-link" href="/admin/dictionaries">Словари</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/admin/migration">Миграция</a></li>
+        <li class="nav-item" th:if="${admin}"><a class="nav-link" href="/operations">Обстановка</a></li>
+    </ul>
+    <p>Пакет CSV в кодировке UTF-8, разделитель — точка с запятой. Ключ производства — вид производства, ключ риска — вид риска, ключ инцидента — долгота, широта и время возникновения, ключ процесса — вид процесса и время начала. Пустые поля существующую запись не затирают.</p>
+    <p class="mb-3">
+        <a class="btn btn-secondary mr-2" href="/admin/migration/sample">Скачать тестовый пакет</a>
+        <a class="btn btn-secondary" href="/admin/migration/export">Скачать резервную копию</a>
+    </p>
+    <form class="upload" method="post" th:action="@{/admin/migration}" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv,text/csv" required>
+        <button class="btn btn-secondary" type="submit">Загрузить пакет</button>
+    </form>
+    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <section th:if="${protocol}">
+        <h2>Протокол</h2>
+        <p class="ok">Файл <span th:text="${protocol.fileName}"></span> отнесён к предприятию <span th:text="${protocol.enterpriseName}"></span>.</p>
+        <table>
+            <tbody>
+            <tr><th>Строк прочитано</th><td th:text="${protocol.rowsRead}"></td></tr>
+            <tr><th>Строк принято</th><td th:text="${protocol.rowsAccepted}"></td></tr>
+            <tr><th>Производства: добавлено / заменено</th><td th:text="${protocol.productionsInserted + ' / ' + protocol.productionsUpdated}"></td></tr>
+            <tr><th>Риски добавлены</th><td th:text="${protocol.risksInserted}"></td></tr>
+            <tr><th>Инциденты: добавлено / заменено</th><td th:text="${protocol.incidentsInserted + ' / ' + protocol.incidentsUpdated}"></td></tr>
+            <tr><th>Процессы: добавлено / заменено</th><td th:text="${protocol.processesInserted + ' / ' + protocol.processesUpdated}"></td></tr>
+            </tbody>
+        </table>
+        <h3 th:if="${!protocol.errors.isEmpty()}">Ошибки строк</h3>
+        <ul>
+            <li th:each="error : ${protocol.errors}" th:text="${error}"></li>
+        </ul>
+    </section>
+
+    <section th:if="${protocol != null ? protocol.integrity : integrity}">
+        <h2>Целостность</h2>
+        <table>
+            <tbody th:with="report=${protocol != null ? protocol.integrity : integrity}">
+            <tr><th>Производства</th><td th:text="${report.productions}"></td></tr>
+            <tr><th>Риски</th><td th:text="${report.risks}"></td></tr>
+            <tr><th>Инциденты</th><td th:text="${report.incidents}"></td></tr>
+            <tr><th>Процессы</th><td th:text="${report.processes}"></td></tr>
+            <tr><th>Нарушения связи процесса</th><td th:text="${report.brokenProcessParents}"></td></tr>
+            <tr><th>Инциденты без риска</th><td th:text="${report.incidentsWithoutRisk}"></td></tr>
+            <tr><th>Процессы без родителя</th><td th:text="${report.processesWithoutParent}"></td></tr>
+            <tr><th>Итог</th><td th:text="${report.consistent ? 'Данные согласованы' : 'Есть нарушения целостности'}"></td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -34,7 +34,7 @@ services:
       MIGRATION_USER: user_adm
       MIGRATION_PASSWORD: "AdmPasswd123!"
       ADMIN_USERNAME: admin
-      ADMIN_PASSWORD: changeme
+      ADMIN_PASSWORD: "AdmPasswd123!"
       FRONTEND_DIR: /app/frontend
     ports:
       - "8080:8080"

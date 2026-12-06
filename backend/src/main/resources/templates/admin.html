@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Пользователи</title>
+    <link rel="stylesheet" href="/libs/bootstrap/css/bootstrap.min.css">
     <style>
         body {
             margin: 0;
@@ -12,7 +13,7 @@
         }
 
         header, main {
-            max-width: 880px;
+            max-width: 1240px;
             margin: 0 auto;
         }
 
@@ -23,13 +24,19 @@
             padding: 16px 0;
         }
 
-        header a, button.link {
-            color: #117a8b;
-            background: none;
+        button.nav-link {
+            background: transparent;
             border: 0;
-            padding: 0;
+            color: #007bff;
             cursor: pointer;
-            font: inherit;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        button.nav-link:hover,
+        button.nav-link:focus {
+            color: #0056b3;
+            text-decoration: none;
         }
 
         main {
@@ -55,27 +62,6 @@
             border: 1px solid #ced4da;
         }
 
-        button {
-            background: #17a2b8;
-            color: #fff;
-            border: 0;
-            padding: 8px 14px;
-            cursor: pointer;
-        }
-
-        button.secondary {
-            background: #6c757d;
-        }
-
-        button.danger {
-            background: #dc3545;
-        }
-
-        button:disabled {
-            opacity: 0.45;
-            cursor: default;
-        }
-
         table {
             width: 100%;
             border-collapse: collapse;
@@ -88,8 +74,18 @@
             text-align: left;
         }
 
-        td form {
-            display: inline;
+        td.actions {
+            white-space: nowrap;
+        }
+
+        td.actions form {
+            display: inline-block;
+            margin: 0 6px 0 0;
+            vertical-align: middle;
+        }
+
+        td.actions form:last-child {
+            margin-right: 0;
         }
 
         td input {
@@ -117,13 +113,21 @@
 </head>
 <body>
 <header>
-    <a href="/">К редактору</a>
+    <ul class="nav nav-pills">
+        <li class="nav-item"><a class="nav-link" href="/">К редактору</a></li>
+    </ul>
     <form method="post" th:action="@{/logout}">
-        <button class="link" type="submit">Выйти</button>
+        <button class="btn btn-secondary" type="submit">Выйти</button>
     </form>
 </header>
 <main>
     <h1>Пользователи</h1>
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link active" href="/admin">Пользователи</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/dictionaries">Словари</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/migration">Миграция</a></li>
+        <li class="nav-item"><a class="nav-link" href="/operations">Обстановка</a></li>
+    </ul>
     <p class="ok" th:if="${message}" th:text="${message}"></p>
     <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
@@ -132,6 +136,10 @@
         <label for="username">Имя пользователя</label>
         <input id="username" th:field="*{username}" autocomplete="off" required>
         <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+
+        <label for="fullName">ФИО</label>
+        <input id="fullName" th:field="*{fullName}" maxlength="255" autocomplete="name">
+        <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
 
         <label for="password">Пароль</label>
         <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required>
@@ -143,13 +151,14 @@
         </select>
         <p class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></p>
 
-        <p><button type="submit">Создать</button></p>
+        <p class="mt-3 mb-0"><button class="btn btn-secondary" type="submit">Создать</button></p>
     </form>
 
     <table>
         <thead>
         <tr>
             <th>Имя</th>
+            <th>ФИО</th>
             <th>Роль</th>
             <th>Активен</th>
             <th></th>
@@ -158,23 +167,24 @@
         <tbody>
         <tr th:each="user : ${users}">
             <td th:text="${user.username}"></td>
+            <td th:text="${user.fullName}"></td>
             <td th:text="${user.role.title}"></td>
             <td th:text="${user.enabled} ? 'Да' : 'Нет'"></td>
-            <td>
+            <td class="actions">
                 <form method="post" th:action="@{|/admin/users/${user.id}/password|}">
                     <input type="password" name="password" minlength="8" maxlength="72" required
                            placeholder="Новый пароль" autocomplete="new-password">
-                    <button type="submit">Сменить пароль</button>
+                    <button class="btn btn-secondary" type="submit">Сменить пароль</button>
                 </form>
                 <form method="post" th:action="@{|/admin/users/${user.id}/enabled|}">
                     <input type="hidden" name="enabled" th:value="${!user.enabled}">
-                    <button class="secondary" type="submit"
+                    <button class="btn btn-secondary" type="submit"
                             th:disabled="${user.username == currentUsername}"
                             th:text="${user.enabled} ? 'Отключить' : 'Включить'">Отключить</button>
                 </form>
                 <form method="post" th:action="@{|/admin/users/${user.id}/delete|}"
                       onsubmit="return confirm('Удалить пользователя?')">
-                    <button class="danger" type="submit"
+                    <button class="btn btn-secondary" type="submit"
                             th:disabled="${user.username == currentUsername}">Удалить</button>
                 </form>
             </td>

@@ -19,7 +19,8 @@
     }
 
     var adminLink = document.getElementById("admin-link");
-    if (!adminLink) {
+    var operationsLink = document.getElementById("operations-link");
+    if (!adminLink && !operationsLink) {
         return;
     }
     fetch("/api/me", {headers: {"Accept": "application/json"}})
@@ -27,8 +28,14 @@
             return response.ok ? response.json() : null;
         })
         .then(function (me) {
-            if (me && me.role === "ADMIN") {
+            if (!me) {
+                return;
+            }
+            if (adminLink && me.role === "ADMIN") {
                 adminLink.hidden = false;
+            }
+            if (operationsLink && me.role === "MIGR") {
+                operationsLink.hidden = true;
             }
         });
 })();

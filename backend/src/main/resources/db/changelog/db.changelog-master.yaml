@@ -5,3 +5,12 @@ databaseChangeLog:
   - include:
       file: 002-app-user.yaml
       relativeToChangelogFile: true
+  - include:
+      file: 003-app-risk-dml.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 004-app-demo-users.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 005-app-user-full-name.yaml
+      relativeToChangelogFile: true

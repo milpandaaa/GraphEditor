@@ -26,6 +26,11 @@ public class UserService {
 
     @Transactional
     public void create(String username, String rawPassword, String roleCode) {
+        create(username, rawPassword, roleCode, null);
+    }
+
+    @Transactional
+    public void create(String username, String rawPassword, String roleCode, String fullName) {
         if (users.existsByUsername(username)) {
             throw new IllegalArgumentException("Пользователь с таким именем уже есть");
         }
@@ -33,6 +38,7 @@ public class UserService {
                 .orElseThrow(() -> new IllegalArgumentException("Неизвестная роль"));
         AppUser user = new AppUser();
         user.setUsername(username);
+        user.setFullName(blankToNull(fullName));
         user.setPassword(passwordEncoder.encode(rawPassword));
         user.setEnabled(true);
         user.setRole(role);
@@ -75,5 +81,13 @@ public class UserService {
             throw new IllegalArgumentException("Нельзя удалить последнего активного администратора");
         }
         users.delete(user);
+    }
+
+    private static String blankToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }
